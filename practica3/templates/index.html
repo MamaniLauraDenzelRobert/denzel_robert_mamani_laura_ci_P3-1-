@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión de Cursos</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      padding: 24px 40px;
+      border-bottom: 2px solid #3b82f6;
+    }
+
+    header h1 { font-size: 1.8rem; color: #60a5fa; }
+    header p  { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+    /* ── FORM ── */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 30px;
+    }
+
+    .card h2 { font-size: 1.1rem; color: #60a5fa; margin-bottom: 20px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid .full { grid-column: span 2; }
+
+    label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus { border-color: #3b82f6; }
+
+    .btn-row { display: flex; gap: 12px; margin-top: 20px; }
+
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+
+    .btn-crear   { background: #3b82f6; color: white; }
+    .btn-limpiar { background: #334155; color: #cbd5e1; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      top: 20px; right: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      animation: fadeIn 0.3s;
+    }
+    .toast-ok  { background: #16a34a; color: white; }
+    .toast-err { background: #dc2626; color: white; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
+
+    /* ── TABLE ── */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .table-header h2 { font-size: 1.1rem; color: #60a5fa; }
+
+    .btn-refresh { background: #1d4ed8; color: white; font-size: 0.82rem; padding: 8px 16px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr { background: #1e3a5f; }
+    thead th { padding: 12px 16px; text-align: left; font-size: 0.82rem; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    tbody tr { border-bottom: 1px solid #1e293b; transition: background 0.15s; }
+    tbody tr:hover { background: #1e293b; }
+    tbody td { padding: 12px 16px; font-size: 0.9rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-blue   { background: #1d4ed8; color: #bfdbfe; }
+    .badge-green  { background: #15803d; color: #bbf7d0; }
+
+    .action-btns { display: flex; gap: 8px; }
+
+    .btn-edit { background: #d97706; color: white; font-size: 0.8rem; padding: 6px 14px; }
+    .btn-del  { background: #dc2626; color: white; font-size: 0.8rem; padding: 6px 14px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 32px;
+      width: 480px;
+      max-width: 95vw;
+    }
+
+    .modal h2 { color: #60a5fa; margin-bottom: 20px; }
+
+    .modal-btns { display: flex; gap: 12px; margin-top: 20px; }
+    .btn-guardar  { background: #16a34a; color: white; }
+    .btn-cancelar { background: #334155; color: #cbd5e1; }
+
+    #empty-msg { text-align: center; padding: 40px; color: #475569; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Gestión de Cursos Académicos</h1>
+  <p>Denzel Robert Mamani Laura &nbsp;·&nbsp; Práctica 3 WEB3 &nbsp;·&nbsp; Python + Flask</p>
+</header>
+
+<div class="container">
+
+  <!-- FORMULARIO CREAR -->
+  <div class="card">
+    <h2>➕ Agregar nuevo curso</h2>
+    <div class="form-grid">
+      <div class="full">
+        <label>Nombre del Curso</label>
+        <input type="text" id="nombre_curso" placeholder="Ej: Programación Web I" />
+      </div>
+      <div>
+        <label>Instructor</label>
+        <input type="text" id="instructor" placeholder="Ej: Dr. Carlos López" />
+      </div>
+      <div>
+        <label>Créditos</label>
+        <input type="number" id="creditos" placeholder="Ej: 4" min="1" max="10" />
+      </div>
+      <div class="full">
+        <label>Cupo Máximo</label>
+        <input type="number" id="cupo_maximo" placeholder="Ej: 30" min="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-crear" onclick="crearCurso()">Crear Curso</button>
+      <button class="btn-limpiar" onclick="limpiarForm()">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card">
+    <div class="table-header">
+      <h2>📋 Lista de Cursos</h2>
+      <button class="btn-refresh" onclick="cargarCursos()">🔄 Actualizar</button>
+    </div>
+    <table id="tabla">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre del Curso</th>
+          <th>Instructor</th>
+          <th>Créditos</th>
+          <th>Cupo Máximo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="empty-msg" style="display:none">No hay cursos registrados aún.</div>
+  </div>
+
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>✏️ Editar Curso</h2>
+    <input type="hidden" id="edit_id" />
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div>
+        <label>Nombre del Curso</label>
+        <input type="text" id="edit_nombre" />
+      </div>
+      <div>
+        <label>Instructor</label>
+        <input type="text" id="edit_instructor" />
+      </div>
+      <div>
+        <label>Créditos</label>
+        <input type="number" id="edit_creditos" min="1" />
+      </div>
+      <div>
+        <label>Cupo Máximo</label>
+        <input type="number" id="edit_cupo" min="1" />
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-guardar" onclick="guardarEdicion()">💾 Guardar</button>
+      <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  function toast(msg, ok = true) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = ok ? 'toast-ok' : 'toast-err';
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  async function cargarCursos() {
+    const res = await fetch('/cursos');
+    const data = await res.json();
+    const tbody = document.getElementById('tbody');
+    const empty = document.getElementById('empty-msg');
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    data.forEach(c => {
+      tbody.innerHTML += `
+        <tr>
+          <td><span class="badge badge-blue">#${c.id}</span></td>
+          <td><strong>${c.nombre_curso}</strong></td>
+          <td>${c.instructor}</td>
+          <td><span class="badge badge-green">${c.creditos} créditos</span></td>
+          <td>${c.cupo_maximo} alumnos</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-edit" onclick="abrirEditar(${c.id}, '${c.nombre_curso}', '${c.instructor}', ${c.creditos}, ${c.cupo_maximo})">✏️ Editar</button>
+              <button class="btn-del" onclick="eliminarCurso(${c.id})">🗑️ Eliminar</button>
+            </div>
+          </td>
+        </tr>`;
+    });
+  }
+
+  async function crearCurso() {
+    const nombre_curso = document.getElementById('nombre_curso').value.trim();
+    const instructor   = document.getElementById('instructor').value.trim();
+    const creditos     = parseInt(document.getElementById('creditos').value);
+    const cupo_maximo  = parseInt(document.getElementById('cupo_maximo').value);
+
+    if (!nombre_curso || !instructor || !creditos || !cupo_maximo) {
+      toast('Completa todos los campos', false); return;
+    }
+
+    const res = await fetch('/cursos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre_curso, instructor, creditos, cupo_maximo })
+    });
+
+    if (res.ok) {
+      toast('✅ Curso creado exitosamente');
+      limpiarForm();
+      cargarCursos();
+    } else {
+      toast('Error al crear el curso', false);
+    }
+  }
+
+  function limpiarForm() {
+    ['nombre_curso','instructor','creditos','cupo_maximo'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function abrirEditar(id, nombre, instructor, creditos, cupo) {
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_nombre').value = nombre;
+    document.getElementById('edit_instructor').value = instructor;
+    document.getElementById('edit_creditos').value = creditos;
+    document.getElementById('edit_cupo').value = cupo;
+    document.getElementById('modal').classList.add('active');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  async function guardarEdicion() {
+    const id = document.getElementById('edit_id').value;
+    const body = {
+      nombre_curso: document.getElementById('edit_nombre').value,
+      instructor:   document.getElementById('edit_instructor').value,
+      creditos:     parseInt(document.getElementById('edit_creditos').value),
+      cupo_maximo:  parseInt(document.getElementById('edit_cupo').value)
+    };
+
+    const res = await fetch(`/cursos/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (res.ok) {
+      toast('✅ Curso actualizado');
+      cerrarModal();
+      cargarCursos();
+    } else {
+      toast('Error al actualizar', false);
+    }
+  }
+
+  async function eliminarCurso(id) {
+    if (!confirm('¿Seguro que quieres eliminar este curso?')) return;
+
+    const res = await fetch(`/cursos/${id}`, { method: 'DELETE' });
+
+    if (res.ok) {
+      toast('🗑️ Curso eliminado');
+      cargarCursos();
+    } else {
+      toast('Error al eliminar', false);
+    }
+  }
+
+  // Cargar al inicio
+  cargarCursos();
+</script>
+</body>
+</html>
